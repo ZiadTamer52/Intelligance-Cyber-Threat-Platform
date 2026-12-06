@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "note": "Hand-written behaviour rules for static file scanning. Each term is matched case-insensitively against the readable text inside a file (strings and imports). A match is a clue, not proof: benign software can contain these terms. Extend this list as you collect samples.",
+    "attack_ids_must_be_on_the_allowlist": "ai/data/attack_techniques.json"
+  },
+  "indicators": [
+    {"term": "VirtualAllocEx", "meaning": "Allocates memory inside another process, often before code injection", "attack": ["T1055"]},
+    {"term": "WriteProcessMemory", "meaning": "Writes code into another process's memory (injection)", "attack": ["T1055"]},
+    {"term": "CreateRemoteThread", "meaning": "Starts a thread inside another process (classic injection)", "attack": ["T1055"]},
+    {"term": "URLDownloadToFile", "meaning": "Downloads a file from the internet to disk", "attack": ["T1105"]},
+    {"term": "InternetOpenUrl", "meaning": "Fetches a URL, often to download a second stage", "attack": ["T1105"]},
+    {"term": "WinHttpOpen", "meaning": "Network download or command-and-control traffic via WinHTTP", "attack": ["T1071.001"]},
+    {"term": "powershell", "meaning": "Runs PowerShell commands or scripts", "attack": ["T1059.001"]},
+    {"term": "-encodedcommand", "meaning": "PowerShell command passed as encoded text to hide it", "attack": ["T1059.001", "T1027"]},
+    {"term": "FromBase64String", "meaning": "Decodes hidden data, often a payload or command", "attack": ["T1140"]},
+    {"term": "cmd.exe", "meaning": "Launches the Windows command shell", "attack": ["T1059.003"]},
+    {"term": "CurrentVersion\\Run", "meaning": "Autostart registry key used for persistence", "attack": ["T1547"]},
+    {"term": "schtasks", "meaning": "Creates or changes scheduled tasks (persistence)", "attack": ["T1053"]},
+    {"term": "IsDebuggerPresent", "meaning": "Checks whether a debugger is attached (anti-analysis)", "attack": ["T1497"]},
+    {"term": "VBoxService", "meaning": "Looks for VirtualBox guest tools (sandbox and VM evasion)", "attack": ["T1497"]},
+    {"term": "vmtoolsd", "meaning": "Looks for VMware guest tools (sandbox and VM evasion)", "attack": ["T1497"]},
+    {"term": "lsass", "meaning": "Names the Windows credential process; often targeted to steal passwords", "attack": ["T1003"]},
+    {"term": "sekurlsa", "meaning": "Mimikatz module name used for credential dumping", "attack": ["T1003"]},
+    {"term": "GetAsyncKeyState", "meaning": "Reads keyboard state (keylogging)", "attack": ["T1056"]},
+    {"term": "SetWindowsHookEx", "meaning": "Installs input hooks (keylogging)", "attack": ["T1056"]},
+    {"term": "keylog", "meaning": "Names keylogging capability in strings", "attack": ["T1056"]},
+    {"term": "BitBlt", "meaning": "Copies screen pixels (screen capture)", "attack": ["T1113"]},
+    {"term": "vssadmin", "meaning": "Manages volume shadow copies; deleting them blocks recovery", "attack": ["T1490"]},
+    {"term": "bcdedit", "meaning": "Edits boot configuration; often used to block recovery", "attack": ["T1490"]},
+    {"term": "CryptEncrypt", "meaning": "Encrypts data (ransomware or ordinary software)", "attack": ["T1486"]},
+    {"term": "ransom", "meaning": "Ransom-related wording in strings", "attack": ["T1486"]},
+    {"term": "Login Data", "meaning": "Browser saved-password database", "attack": ["T1555"]},
+    {"term": "logins.json", "meaning": "Firefox saved-password file", "attack": ["T1555"]},
+    {"term": "Cookies", "meaning": "Browser cookie store (session theft)", "attack": ["T1539"]},
+    {"term": "Set-MpPreference", "meaning": "Changes Microsoft Defender settings", "attack": ["T1562"]},
+    {"term": "DisableAntiSpyware", "meaning": "Turns off Defender protection", "attack": ["T1562"]},
+    {"term": "xmrig", "meaning": "Cryptocurrency miner name", "attack": ["T1496"]},
+    {"term": "stratum+tcp", "meaning": "Mining pool protocol", "attack": ["T1496"]},
+    {"term": "systeminfo", "meaning": "Collects system details (reconnaissance)", "attack": ["T1082"]},
+    {"term": "tasklist", "meaning": "Lists running processes (reconnaissance)", "attack": ["T1057"]}
+  ]
+}

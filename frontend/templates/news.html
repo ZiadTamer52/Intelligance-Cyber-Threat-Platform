@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTI Dashboard — Intel News</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <div class="logo-text"><span class="logo-title">CTI</span><span class="logo-sub">DASHBOARD</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-item"><span class="nav-icon">◈</span><span>Overview</span></a></li>
+    <li><a href="/threats" class="nav-item"><span class="nav-icon">◉</span><span>Threat Feed</span></a></li>
+    <li><a href="/search" class="nav-item"><span class="nav-icon">◎</span><span>IOC Search</span></a></li>
+    <li><a href="/news" class="nav-item active"><span class="nav-icon">◌</span><span>Intel News</span></a></li>
+    <li><a href="/sandbox" class="nav-item"><span class="nav-icon">⛶</span><span>Sandbox</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="dbStatus"><span class="dot"></span><span class="status-text">Connecting...</span></div>
+    <button class="collect-btn" onclick="triggerCollection()">↻ Collect Now</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Threat Intelligence News</h1>
+      <span class="page-sub">Latest cybersecurity news from trusted sources</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- Source filter pills -->
+  <div class="news-filters">
+    <button class="pill-btn active" onclick="filterNews('all', this)">All Sources</button>
+    <button class="pill-btn" onclick="filterNews('Krebs on Security', this)">Krebs</button>
+    <button class="pill-btn" onclick="filterNews('The Hacker News', this)">Hacker News</button>
+    <button class="pill-btn" onclick="filterNews('BleepingComputer', this)">BleepingComputer</button>
+    <button class="pill-btn" onclick="filterNews('SecurityWeek', this)">SecurityWeek</button>
+    <button class="pill-btn" onclick="filterNews('SANS Internet Storm', this)">SANS</button>
+  </div>
+
+  <!-- News Grid -->
+  <div class="news-grid" id="newsGrid">
+    <div class="news-loading">⟳ Loading intelligence feed...</div>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/news.js"></script>
+</body>
+</html>

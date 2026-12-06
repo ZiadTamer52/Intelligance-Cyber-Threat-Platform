@@ -1,0 +1,216 @@
+{
+  "_meta": {
+    "note": "Curated subset of MITRE ATT&CK Enterprise techniques for the dashboard's common threat types. Replace with the full ATT&CK STIX export before final submission.",
+    "source": "https://attack.mitre.org/"
+  },
+  "techniques": [
+    {
+      "id": "T1003",
+      "name": "OS Credential Dumping"
+    },
+    {
+      "id": "T1021",
+      "name": "Remote Services"
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information"
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel"
+    },
+    {
+      "id": "T1046",
+      "name": "Network Service Discovery"
+    },
+    {
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol"
+    },
+    {
+      "id": "T1053",
+      "name": "Scheduled Task/Job"
+    },
+    {
+      "id": "T1055",
+      "name": "Process Injection"
+    },
+    {
+      "id": "T1056",
+      "name": "Input Capture"
+    },
+    {
+      "id": "T1057",
+      "name": "Process Discovery"
+    },
+    {
+      "id": "T1059",
+      "name": "Command and Scripting Interpreter"
+    },
+    {
+      "id": "T1059.001",
+      "name": "PowerShell"
+    },
+    {
+      "id": "T1059.003",
+      "name": "Windows Command Shell"
+    },
+    {
+      "id": "T1068",
+      "name": "Exploitation for Privilege Escalation"
+    },
+    {
+      "id": "T1070",
+      "name": "Indicator Removal"
+    },
+    {
+      "id": "T1071",
+      "name": "Application Layer Protocol"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Web Protocols"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts"
+    },
+    {
+      "id": "T1082",
+      "name": "System Information Discovery"
+    },
+    {
+      "id": "T1083",
+      "name": "File and Directory Discovery"
+    },
+    {
+      "id": "T1090",
+      "name": "Proxy"
+    },
+    {
+      "id": "T1095",
+      "name": "Non-Application Layer Protocol"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer"
+    },
+    {
+      "id": "T1110",
+      "name": "Brute Force"
+    },
+    {
+      "id": "T1113",
+      "name": "Screen Capture"
+    },
+    {
+      "id": "T1140",
+      "name": "Deobfuscate/Decode Files or Information"
+    },
+    {
+      "id": "T1190",
+      "name": "Exploit Public-Facing Application"
+    },
+    {
+      "id": "T1204",
+      "name": "User Execution"
+    },
+    {
+      "id": "T1204.002",
+      "name": "Malicious File"
+    },
+    {
+      "id": "T1486",
+      "name": "Data Encrypted for Impact"
+    },
+    {
+      "id": "T1490",
+      "name": "Inhibit System Recovery"
+    },
+    {
+      "id": "T1496",
+      "name": "Resource Hijacking"
+    },
+    {
+      "id": "T1497",
+      "name": "Virtualization/Sandbox Evasion"
+    },
+    {
+      "id": "T1498",
+      "name": "Network Denial of Service"
+    },
+    {
+      "id": "T1499",
+      "name": "Endpoint Denial of Service"
+    },
+    {
+      "id": "T1539",
+      "name": "Steal Web Session Cookie"
+    },
+    {
+      "id": "T1543",
+      "name": "Create or Modify System Process"
+    },
+    {
+      "id": "T1547",
+      "name": "Boot or Logon Autostart Execution"
+    },
+    {
+      "id": "T1555",
+      "name": "Credentials from Password Stores"
+    },
+    {
+      "id": "T1557",
+      "name": "Adversary-in-the-Middle"
+    },
+    {
+      "id": "T1562",
+      "name": "Impair Defenses"
+    },
+    {
+      "id": "T1566",
+      "name": "Phishing"
+    },
+    {
+      "id": "T1566.001",
+      "name": "Spearphishing Attachment"
+    },
+    {
+      "id": "T1566.002",
+      "name": "Spearphishing Link"
+    },
+    {
+      "id": "T1573",
+      "name": "Encrypted Channel"
+    },
+    {
+      "id": "T1583",
+      "name": "Acquire Infrastructure"
+    },
+    {
+      "id": "T1584",
+      "name": "Compromise Infrastructure"
+    },
+    {
+      "id": "T1588",
+      "name": "Obtain Capabilities"
+    },
+    {
+      "id": "T1592",
+      "name": "Gather Victim Host Information"
+    },
+    {
+      "id": "T1595",
+      "name": "Active Scanning"
+    },
+    {
+      "id": "T1608",
+      "name": "Stage Capabilities"
+    },
+    {
+      "id": "T1657",
+      "name": "Financial Theft"
+    }
+  ]
+}

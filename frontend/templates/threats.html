@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTI Dashboard — Threat Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <div class="logo-text"><span class="logo-title">CTI</span><span class="logo-sub">DASHBOARD</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-item" data-page="dashboard"><span class="nav-icon">◈</span><span>Overview</span></a></li>
+    <li><a href="/threats" class="nav-item active" data-page="threats"><span class="nav-icon">◉</span><span>Threat Feed</span></a></li>
+    <li><a href="/search" class="nav-item" data-page="search"><span class="nav-icon">◎</span><span>IOC Search</span></a></li>
+    <li><a href="/news" class="nav-item" data-page="news"><span class="nav-icon">◌</span><span>Intel News</span></a></li>
+    <li><a href="/sandbox" class="nav-item" data-page="sandbox"><span class="nav-icon">⛶</span><span>Sandbox</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="dbStatus"><span class="dot"></span><span class="status-text">Connecting...</span></div>
+    <button class="collect-btn" onclick="triggerCollection()">↻ Collect Now</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Threat Feed</h1>
+      <span class="page-sub">All collected indicators of compromise</span>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><span class="pulse"></span> LIVE</div>
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="filters-bar">
+    <div class="filter-group">
+      <label>Threat Type</label>
+      <select id="filterType" onchange="applyFilters()">
+        <option value="">All Types</option>
+        <option value="botnet">Botnet</option>
+        <option value="phishing">Phishing</option>
+        <option value="malware">Malware</option>
+        <option value="scanner">Scanner</option>
+        <option value="malicious">Malicious</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Source</label>
+      <select id="filterSource" onchange="applyFilters()">
+        <option value="">All Sources</option>
+        <option value="Feodo Tracker">Feodo Tracker</option>
+        <option value="URLhaus">URLhaus</option>
+        <option value="PhishTank">PhishTank</option>
+        <option value="MalwareBazaar">MalwareBazaar</option>
+        <option value="ThreatFox">ThreatFox</option>
+        <option value="Blocklist.de">Blocklist.de</option>
+        <option value="OpenPhish">OpenPhish</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Severity</label>
+      <select id="filterSeverity" onchange="applyFilters()">
+        <option value="">All Severities</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+    <div class="filter-group filter-search">
+      <label>Search</label>
+      <input type="text" id="filterSearch" placeholder="IP, domain, hash..." oninput="filterTable()">
+    </div>
+    <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <span id="showingCount">Loading...</span>
+    <span class="stats-sep">|</span>
+    <span id="filterStatus">No filters active</span>
+  </div>
+
+  <!-- Threats Table -->
+  <div class="card full-card">
+    <div class="table-wrap tall-table">
+      <table class="threat-table" id="threatTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('indicator')">Indicator ↕</th>
+            <th onclick="sortTable('threat_type')">Type ↕</th>
+            <th onclick="sortTable('country')">Country ↕</th>
+            <th onclick="sortTable('source')">Source ↕</th>
+            <th onclick="sortTable('severity')">Severity ↕</th>
+            <th onclick="sortTable('confidence')">Confidence ↕</th>
+            <th onclick="sortTable('timestamp')">First Seen ↕</th>
+          </tr>
+        </thead>
+        <tbody id="threatsBody">
+          <tr><td colspan="7" class="loading-row">⟳ Loading threats...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/threats.js"></script>
+</body>
+</html>

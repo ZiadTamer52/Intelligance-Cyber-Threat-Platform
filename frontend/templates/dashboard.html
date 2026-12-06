@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTI Dashboard — Cyber Threat Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<!-- Animated grid background -->
+<div class="grid-bg"></div>
+
+<!-- Sidebar Navigation -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <div class="logo-text">
+      <span class="logo-title">CTI</span>
+      <span class="logo-sub">DASHBOARD</span>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="/" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">◈</span><span>Overview</span>
+    </a></li>
+    <li><a href="/threats" class="nav-item" data-page="threats">
+      <span class="nav-icon">◉</span><span>Threat Feed</span>
+    </a></li>
+    <li><a href="/search" class="nav-item" data-page="search">
+      <span class="nav-icon">◎</span><span>IOC Search</span>
+    </a></li>
+    <li><a href="/news" class="nav-item" data-page="news">
+      <span class="nav-icon">◌</span><span>Intel News</span>
+    </a></li>
+    <li><a href="/sandbox" class="nav-item" data-page="sandbox">
+      <span class="nav-icon">⛶</span><span>Sandbox</span>
+    </a></li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="dbStatus">
+      <span class="dot"></span>
+      <span class="status-text">Connecting...</span>
+    </div>
+    <button class="collect-btn" id="collectBtn" onclick="triggerCollection()">
+      ↻ Collect Now
+    </button>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Threat Intelligence Overview</h1>
+      <span class="page-sub">Real-time cyber threat monitoring</span>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge">
+        <span class="pulse"></span> LIVE
+      </div>
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card kpi-red">
+      <div class="kpi-icon">⚠</div>
+      <div class="kpi-data">
+        <span class="kpi-value" id="totalThreats">—</span>
+        <span class="kpi-label">Total Threats</span>
+      </div>
+      <div class="kpi-trend" id="kpiTrendTotal">↑</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-icon">⊘</div>
+      <div class="kpi-data">
+        <span class="kpi-value" id="maliciousIPs">—</span>
+        <span class="kpi-label">Malicious IPs</span>
+      </div>
+    </div>
+    <div class="kpi-card kpi-yellow">
+      <div class="kpi-icon">⊛</div>
+      <div class="kpi-data">
+        <span class="kpi-value" id="phishingDomains">—</span>
+        <span class="kpi-label">Phishing URLs</span>
+      </div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon">◈</div>
+      <div class="kpi-data">
+        <span class="kpi-value" id="malwareHashes">—</span>
+        <span class="kpi-label">Malware Samples</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts Row -->
+  <section class="charts-row">
+    <!-- Threat Timeline -->
+    <div class="card chart-wide">
+      <div class="card-header">
+        <span class="card-title">Threat Activity — 30 Days</span>
+        <span class="card-badge">TIMELINE</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="timelineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Threat Types Donut -->
+    <div class="card chart-narrow">
+      <div class="card-header">
+        <span class="card-title">Threat Types</span>
+        <span class="card-badge">BREAKDOWN</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="typeChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map + Top Countries -->
+  <section class="map-row">
+    <div class="card map-card">
+      <div class="card-header">
+        <span class="card-title">Global Threat Map</span>
+        <span class="card-badge">GEO-INTEL</span>
+      </div>
+      <div id="threatMap"></div>
+    </div>
+
+    <div class="card countries-card">
+      <div class="card-header">
+        <span class="card-title">Top Origin Countries</span>
+        <span class="card-badge">RANKING</span>
+      </div>
+      <div id="countriesList" class="ranked-list"></div>
+    </div>
+  </section>
+
+  <!-- Sources + Recent Threats -->
+  <section class="bottom-row">
+    <div class="card sources-card">
+      <div class="card-header">
+        <span class="card-title">Feed Sources</span>
+        <span class="card-badge">STATUS</span>
+      </div>
+      <div id="sourcesList" class="source-list"></div>
+    </div>
+
+    <div class="card recent-card">
+      <div class="card-header">
+        <span class="card-title">Latest Indicators</span>
+        <span class="card-badge">LIVE</span>
+      </div>
+      <div class="table-wrap">
+        <table class="threat-table">
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Type</th>
+              <th>Source</th>
+              <th>Severity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="recentThreatsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/main.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

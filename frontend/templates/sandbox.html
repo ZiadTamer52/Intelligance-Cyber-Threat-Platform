@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTI Dashboard — Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <div class="logo-text"><span class="logo-title">CTI</span><span class="logo-sub">DASHBOARD</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-item"><span class="nav-icon">◈</span><span>Overview</span></a></li>
+    <li><a href="/threats" class="nav-item"><span class="nav-icon">◉</span><span>Threat Feed</span></a></li>
+    <li><a href="/search" class="nav-item"><span class="nav-icon">◎</span><span>IOC Search</span></a></li>
+    <li><a href="/news" class="nav-item"><span class="nav-icon">◌</span><span>Intel News</span></a></li>
+    <li><a href="/sandbox" class="nav-item active"><span class="nav-icon">⛶</span><span>Sandbox</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="dbStatus"><span class="dot"></span><span class="status-text">Connecting...</span></div>
+    <button class="collect-btn" onclick="triggerCollection()">↻ Collect Now</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Sandbox</h1>
+      <span class="page-sub">Detonate files, URLs, and hashes in an online sandbox (Hybrid Analysis)</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- Connection status -->
+  <section class="card full-card" id="sandboxStatusCard">
+    <div class="card-header">
+      <span class="card-title">⛶ Hybrid Analysis Connection</span>
+      <span class="card-badge" id="sandboxConfigBadge">Checking...</span>
+    </div>
+    <div id="sandboxStatusBody" style="padding:16px;color:var(--text-secondary);font-size:12px;">
+      Checking configuration...
+    </div>
+  </section>
+
+  <!-- Hash lookup -->
+  <section class="card full-card" style="margin-top:16px;">
+    <div class="card-header">
+      <span class="card-title">⌕ Look Up a Hash</span>
+      <span class="card-badge">Existing reports</span>
+    </div>
+    <div style="padding:16px;">
+      <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
+        Checks Hybrid Analysis' existing report database for a file hash. Fast, no new detonation.
+        <strong style="color:var(--text-secondary);">SHA256 only</strong> — Hybrid Analysis retired MD5/SHA1 lookups on their public API.
+      </p>
+      <div class="search-input-group">
+        <span class="search-prefix">⌕</span>
+        <input type="text" id="sandboxHashInput" class="ioc-input"
+               placeholder="Enter a full SHA256 hash (64 hex characters)..."
+               onkeydown="if(event.key==='Enter') runSandboxHashLookup()">
+        <button class="search-submit" onclick="runSandboxHashLookup()">LOOKUP</button>
+      </div>
+      <div class="search-examples">
+        <span class="example-label">Try (known EICAR test file):</span>
+        <button class="example-btn" onclick="setSandboxHashExample('275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f')">EICAR SHA256</button>
+      </div>
+      <div id="sandboxHashResult" class="sandbox-result"></div>
+    </div>
+  </section>
+
+  <!-- URL detonation -->
+  <section class="card full-card" style="margin-top:16px;">
+    <div class="card-header">
+      <span class="card-title">⛶ Detonate a URL</span>
+      <span class="card-badge">Fresh sandbox run</span>
+    </div>
+    <div style="padding:16px;">
+      <p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">
+        Submits the URL to Hybrid Analysis for a fresh scan across multiple engines. This starts an async job —
+        results usually take 15&ndash;60 seconds.
+      </p>
+      <div class="search-input-group">
+        <span class="search-prefix">⛶</span>
+        <input type="text" id="sandboxUrlInput" class="ioc-input"
+               placeholder="https://example.com/suspicious-link"
+               onkeydown="if(event.key==='Enter') runSandboxUrlSubmit()">
+        <button class="search-submit" onclick="runSandboxUrlSubmit()">DETONATE</button>
+      </div>
+      <div id="sandboxUrlResult" class="sandbox-result"></div>
+    </div>
+  </section>
+
+  <!-- Upload & scan a file (static scan; the file is never run) -->
+  <section class="card full-card" style="margin-top:16px;">
+    <div class="card-header">
+      <span class="card-title">⛶ Upload &amp; Scan a File</span>
+      <span class="card-badge">Static scan · never runs the file</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+      <label id="scanDrop" for="scanInput"
+             style="display:block;border:1px dashed var(--border, #555);padding:22px;text-align:center;cursor:pointer;border-radius:6px;color:var(--text-secondary);font-size:12px;">
+        Drop a file here or click to choose one (max 32 MB). Two files at once: a shortcut plus the file it launches
+        <input type="file" id="scanInput" multiple hidden>
+      </label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span id="scanFileName" style="color:var(--text-secondary);font-size:12px;flex:1;">No file chosen</span>
+        <button class="search-submit" id="scanBtn" disabled>SCAN FILE</button>
+      </div>
+      <div id="scanResult"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/sandbox.js"></script>
+<script src="/static/js/scan.js"></script>
+</body>
+</html>

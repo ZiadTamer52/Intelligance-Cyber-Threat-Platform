@@ -1,0 +1,18 @@
+[
+  {"ioc": "185.220.101.12", "expected_techniques": ["T1071"],
+   "records": [{"id": 1, "ip": "185.220.101.12", "threat_type": "c2", "source": "feodo", "description": "Cobalt Strike C2 beacon over HTTPS"}]},
+  {"ioc": "login-bank-verify.example", "expected_techniques": ["T1566"],
+   "records": [{"id": 2, "domain": "login-bank-verify.example", "threat_type": "phishing", "source": "urlhaus", "description": "Fake bank login page harvesting credentials"}]},
+  {"ioc": "e3b0c44298fc1c149afbf4c8996fb924", "expected_techniques": ["T1486"],
+   "records": [{"id": 3, "hash": "e3b0c44298fc1c149afbf4c8996fb924", "threat_type": "ransomware", "source": "malwarebazaar", "description": "LockBit payload encrypts user files"}]},
+  {"ioc": "203.0.113.50", "expected_techniques": ["T1110"],
+   "records": [{"id": 4, "ip": "203.0.113.50", "threat_type": "bruteforce", "source": "cins", "description": "Repeated SSH password guessing"}]},
+  {"ioc": "198.51.100.8", "expected_techniques": ["T1496"],
+   "records": [{"id": 5, "ip": "198.51.100.8", "threat_type": "miner", "source": "feodo", "description": "XMRig cryptocurrency miner pool endpoint"}]},
+  {"ioc": "stealer-panel.example", "expected_techniques": ["T1555", "T1539"],
+   "records": [{"id": 6, "domain": "stealer-panel.example", "threat_type": "infostealer", "source": "urlhaus", "description": "Steals saved browser passwords and session cookies"}]},
+  {"ioc": "dropper-cdn.example", "expected_techniques": ["T1059.001", "T1105"],
+   "records": [{"id": 7, "domain": "dropper-cdn.example", "threat_type": "malware", "source": "urlhaus", "description": "Downloads second-stage payload through PowerShell"}]},
+  {"ioc": "198.51.100.99", "expected_techniques": ["T1190"],
+   "records": [{"id": 8, "ip": "198.51.100.99", "threat_type": "exploit", "source": "cins", "description": "Scanning and exploiting unpatched public web server"}]}
+]

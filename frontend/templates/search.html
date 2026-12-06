@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CTI Dashboard — IOC Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <div class="logo-text"><span class="logo-title">CTI</span><span class="logo-sub">DASHBOARD</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/" class="nav-item"><span class="nav-icon">◈</span><span>Overview</span></a></li>
+    <li><a href="/threats" class="nav-item"><span class="nav-icon">◉</span><span>Threat Feed</span></a></li>
+    <li><a href="/search" class="nav-item active"><span class="nav-icon">◎</span><span>IOC Search</span></a></li>
+    <li><a href="/news" class="nav-item"><span class="nav-icon">◌</span><span>Intel News</span></a></li>
+    <li><a href="/sandbox" class="nav-item"><span class="nav-icon">⛶</span><span>Sandbox</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="dbStatus"><span class="dot"></span><span class="status-text">Connecting...</span></div>
+    <button class="collect-btn" onclick="triggerCollection()">↻ Collect Now</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">IOC Search</h1>
+      <span class="page-sub">Query threat intelligence for IPs, domains, hashes, and URLs</span>
+    </div>
+    <div class="topbar-right">
+      <div class="time-display" id="timeDisplay"></div>
+    </div>
+  </header>
+
+  <!-- Search Box -->
+  <section class="search-hero">
+    <div class="search-box-wrap">
+      <div class="search-input-group">
+        <span class="search-prefix">⌕</span>
+        <input type="text" id="iocInput" class="ioc-input"
+               placeholder="Enter IP, domain, hash, or URL..."
+               onkeydown="if(event.key==='Enter') runSearch()">
+        <button class="search-submit" onclick="runSearch()">SCAN</button>
+      </div>
+      <div class="search-examples">
+        <span class="example-label">Try:</span>
+        <button class="example-btn" onclick="setExample('185.220.101.12')">185.220.101.12</button>
+        <button class="example-btn" onclick="setExample('malware.example.com')">malware.example.com</button>
+        <button class="example-btn" onclick="setExample('botnet')">botnet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verdict Banner -->
+  <div id="verdictBanner" class="verdict-banner hidden"></div>
+
+  <!-- Ask the AI (always available; answers only from stored records) -->
+  <section class="card full-card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <span class="card-title">◎ Ask the AI Analyst</span>
+      <span class="card-badge" id="askStatus">checking…</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="askInput" class="ioc-input" maxlength="300"
+               placeholder="e.g. Which phishing domains target banks? What is 185.220.101.12 linked to?"
+               onkeydown="if(event.key==='Enter') askAI()">
+        <button class="search-submit" id="askBtn" onclick="askAI()" disabled>ASK</button>
+      </div>
+      <pre id="askOutput" style="white-space:pre-wrap;font-family:inherit;font-size:13px;margin:0;color:var(--text);min-height:1em;"></pre>
+      <div style="font-size:11px;color:var(--text-muted);">The AI answers only from records in your database and shows the record IDs it used. It never decides a verdict.</div>
+    </div>
+  </section>
+
+  <!-- AI Analyst (explains the indicator you searched; never sets the verdict) -->
+  <div id="aiPanel" class="card full-card hidden">
+    <div class="card-header">
+      <span class="card-title">AI Analyst</span>
+      <span class="card-badge" id="aiModel">checking…</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div>
+        <button class="search-submit" id="aiExplainBtn" onclick="aiExplain()" disabled>Explain this indicator</button>
+      </div>
+      <pre id="aiOutput" style="white-space:pre-wrap;font-family:inherit;font-size:13px;margin:0;color:var(--text)"></pre>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="searchResults" class="hidden">
+    <div class="card full-card">
+      <div class="card-header">
+        <span class="card-title" id="resultTitle">Search Results</span>
+        <span class="card-badge" id="resultCount">0 matches</span>
+      </div>
+      <div class="table-wrap">
+        <table class="threat-table">
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th>Source</th>
+              <th>Severity</th>
+              <th>Confidence</th>
+              <th>First Seen</th>
+            </tr>
+          </thead>
+          <tbody id="searchResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty / guide state -->
+  <div id="searchGuide" class="search-guide">
+    <div class="guide-icon">◎</div>
+    <h2>Intelligence Lookup</h2>
+    <p>Search the threat database for indicators of compromise (IOCs).</p>
+    <div class="guide-types">
+      <div class="guide-type"><span class="gt-icon">⊘</span><span>IPv4 / IPv6 Address</span></div>
+      <div class="guide-type"><span class="gt-icon">⊛</span><span>Domain Name</span></div>
+      <div class="guide-type"><span class="gt-icon">◈</span><span>URL / Phishing Link</span></div>
+      <div class="guide-type"><span class="gt-icon">◉</span><span>File Hash (SHA256)</span></div>
+    </div>
+  </div>
+
+  <!-- Search History -->
+  <div id="searchHistory" class="search-history hidden">
+    <h3>Recent Searches</h3>
+    <div id="historyList"></div>
+  </div>
+
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/search.js"></script>
+</body>
+</html>
